@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cricket Dada Live Quiz</title>
+<style>
+:root{--gold:#ffd43b;--blue:#102b49;--panel:#173b60;--white:#f7fbff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(circle at top,#1d527b 0,#081a2d 58%,#030b15 100%);color:var(--white);font-family:Arial,Helvetica,sans-serif;display:grid;place-items:center;padding:18px}
+.stage{width:min(100%,1200px);aspect-ratio:16/9;min-height:560px;max-height:calc(100vh - 36px);background:linear-gradient(145deg,rgba(11,34,57,.97),rgba(4,15,28,.98));border:3px solid #d4a92b;border-radius:24px;padding:clamp(16px,3vw,34px);display:flex;flex-direction:column;gap:clamp(10px,2vh,20px);box-shadow:0 20px 70px #0009;overflow:auto}
+header{text-align:center;border-bottom:2px solid #42617d;padding-bottom:12px}
+.kicker{color:#ff6868;font-weight:900;letter-spacing:3px;font-size:clamp(12px,1.5vw,18px)}
+.brand{font-size:clamp(28px,5vw,58px);font-weight:1000;letter-spacing:2px;color:var(--gold);text-shadow:0 3px 0 #875b00}
+.sub{font-size:clamp(12px,1.6vw,19px);letter-spacing:2px;font-weight:bold}
+.meta{display:flex;justify-content:space-between;gap:10px;font-size:clamp(12px,1.5vw,18px);font-weight:bold;color:#c7e5ff}
+.question{background:linear-gradient(135deg,#1b466d,#102b49);border:1px solid #5b7f9e;border-radius:18px;padding:clamp(18px,3vw,36px);text-align:center;display:grid;place-items:center;flex:1;min-height:120px}
+#questionText{font-size:clamp(23px,3.6vw,46px);line-height:1.15;font-weight:900}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.answer{border:2px solid #587895;background:#193b5b;border-radius:14px;padding:clamp(12px,2vw,22px);font-size:clamp(17px,2.3vw,27px);font-weight:800;display:flex;align-items:center;gap:12px;min-height:65px}
+.letter{background:var(--gold);color:#13283c;border-radius:9px;padding:7px 11px;font-weight:1000}
+.answer.correct{background:#14532d;border-color:#4ade80}
+.answer.wrong{opacity:.45}
+footer{display:flex;justify-content:space-between;align-items:center;gap:12px;color:var(--gold);font-weight:900;letter-spacing:1px;font-size:clamp(11px,1.5vw,17px)}
+.controls{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+button{border:0;border-radius:10px;padding:13px 20px;font-weight:900;font-size:15px;cursor:pointer;background:var(--gold);color:#14283d}
+button.secondary{background:#315674;color:white}
+button:disabled{opacity:.4;cursor:not-allowed}
+#status{text-align:center;color:#cde6fa;font-weight:bold;min-height:22px}
+@media(max-width:650px){.stage{aspect-ratio:auto;min-height:calc(100vh - 36px)}.answers{grid-template-columns:1fr}.answer{min-height:54px}.meta{font-size:12px}}
+@media(max-height:650px) and (min-width:651px){.stage{min-height:0;padding:14px;gap:8px}.question{padding:12px}.answer{min-height:48px;padding:10px}}
+</style>
+</head>
+<body>
+<main class="stage">
+  <header>
+    <div class="kicker">● LIVE CRICKET QUIZ</div>
+    <div class="brand">CRICKET DADA</div>
+    <div class="sub">ROAD TO 100 SUBSCRIBERS</div>
+  </header>
+  <div class="meta"><span id="questionCount">QUESTION 1 / 15</span><span>🏏 TEST YOUR CRICKET KNOWLEDGE</span></div>
+  <section class="question"><div id="questionText">Welcome to Cricket Dada!</div></section>
+  <section class="answers" id="answers"></section>
+  <div id="status">Press START QUIZ when you are ready.</div>
+  <div class="controls">
+    <button id="startBtn">START QUIZ</button>
+    <button id="revealBtn" class="secondary" disabled>REVEAL ANSWER</button>
+    <button id="nextBtn" class="secondary" disabled>NEXT QUESTION →</button>
+    <button id="fullBtn" class="secondary">FULL SCREEN</button>
+  </div>
+  <footer><span>LIKE • SHARE • SUBSCRIBE</span><span>THANK YOU FOR SUPPORTING ❤️</span></footer>
+</main>
+<script>
+const quiz = [
+ {q:"Who is known as the Hitman of Indian cricket?",o:["Virat Kohli","Rohit Sharma","MS Dhoni","KL Rahul"],a:1},
+ {q:"Which country won the 2011 Men's Cricket World Cup?",o:["Australia","India","Sri Lanka","England"],a:1},
+ {q:"How many legal balls are there in a standard over?",o:["4","5","6","8"],a:2},
+ {q:"Who is popularly known as Captain Cool?",o:["Virat Kohli","Kapil Dev","MS Dhoni","Rohit Sharma"],a:2},
+ {q:"Who scored 264 in a men's ODI innings?",o:["Sachin Tendulkar","Rohit Sharma","Virat Kohli","Chris Gayle"],a:1},
+ {q:"Which country won the 2023 Men's Cricket World Cup?",o:["India","England","Australia","New Zealand"],a:2},
+ {q:"What does LBW stand for?",o:["Leg Before Wicket","Long Ball Wide","Last Ball Win","Leg By Wide"],a:0},
+ {q:"How many players are in a cricket team on the field?",o:["9","10","11","12"],a:2},
+ {q:"What is the name of India's domestic first-class cricket tournament?",o:["Ranji Trophy","Vijay Hazare Trophy","Syed Mushtaq Ali Trophy","Duleep Cup"],a:0},
+ {q:"How many runs is a ball hit over the boundary without bouncing worth?",o:["2","4","5","6"],a:3},
+ {q:"Which country hosted the first men's Cricket World Cup in 1975?",o:["India","England","Australia","West Indies"],a:1},
+ {q:"What is the maximum number of overs in a standard men's ODI innings?",o:["20","40","50","60"],a:2},
+ {q:"Which fielding position is directly behind the batter?",o:["Mid-off","Wicketkeeper","Cover","Fine leg"],a:1},
+ {q:"What is a score of zero by a batter called?",o:["Duck","Maiden"," yorker","Bye"],a:0},
+ {q:"Which trophy is contested in Test matches between England and Australia?",o:["Ranji Trophy","Border-Gavaskar Trophy","The Ashes","Asia Cup"],a:2}
+];
+let index=-1,revealed=false;
+const $=id=>document.getElementById(id);
+function render(){
+ const item=quiz[index]; revealed=false;
+ $("questionCount").textContent=`QUESTION ${index+1} / ${quiz.length}`;
+ $("questionText").textContent=item.q;
+ $("answers").innerHTML="";
+ item.o.forEach((option,i)=>{
+   const el=document.createElement("div");el.className="answer";el.id="option"+i;
+   const letter=document.createElement("span");letter.className="letter";letter.textContent=String.fromCharCode(65+i);
+   const txt=document.createElement("span");txt.textContent=option;
+   el.append(letter,txt);$("answers").append(el);
+ });
+ $("status").textContent="Think about your answer! Reveal it when ready.";
+ $("revealBtn").disabled=false;$("nextBtn").disabled=true;
+}
+$("startBtn").onclick=()=>{index=0;render();$("startBtn").disabled=true;};
+$("revealBtn").onclick=()=>{
+ if(index<0||revealed)return;revealed=true;
+ const correct=quiz[index].a;
+ quiz[index].o.forEach((_,i)=>{if(i===correct)$("option"+i).classList.add("correct");else $("option"+i).classList.add("wrong");});
+ $("status").textContent="CORRECT ANSWER: "+quiz[index].o[correct];
+ $("revealBtn").disabled=true;$("nextBtn").disabled=false;
+};
+$("nextBtn").onclick=()=>{
+ if(index<quiz.length-1){index++;render();}
+ else{$("questionCount").textContent="QUIZ COMPLETE";$("questionText").textContent="THANK YOU FOR PLAYING!";$("answers").innerHTML="";$("status").textContent="Subscribe to Cricket Dada for more cricket quizzes!";$("revealBtn").disabled=true;$("nextBtn").disabled=true;$("startBtn").textContent="PLAY AGAIN";$("startBtn").disabled=false;}
+};
+$("fullBtn").onclick=()=>{if(!document.fullscreenElement){document.documentElement.requestFullscreen?.();}else{document.exitFullscreen?.();}};
+</script>
+</body>
+</html>
